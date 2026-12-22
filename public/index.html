@@ -270,7 +270,7 @@ mRajhi:'منهج الهيئة الشرعية للراجحي (أيوفي): يلز
 mBilad:'تنشر البلاد المالية مبلغ التطهير للسهم في نشرتها الدورية. اختر طريقة الحساب حسب ما تعتمده الهيئة الشرعية لبنك البلاد.',
 howH:'كيف يحسب التطبيق',how1:'من يملك في نهاية الفترة: عدد الأسهم في آخر يوم من الفترة × المبلغ للسهم.',how2:'بحسب أيام التملك: المبلغ للسهم × متوسط عدد الأسهم المملوكة خلال الفترة (مجموع الأسهم في كل يوم ÷ عدد أيام الفترة).',how3:'٪ من التوزيعات: التوزيعات التي استلمتها خلال الفترة × النسبة.',how4:'التجزئة والمنح تضاعف رصيدك من تاريخها. السنة المالية تُعامل كسنة ميلادية، والسنة الحالية تُعرض كتقدير حتى تنتهي.',how5:'هذا التطبيق أداة حساب وليس فتوى. المرجع في الحكم والمنهج هو الجهة الشرعية التي تتبعها.',
 bkH:'نسخة احتياطية',bkLead:'انسخ بياناتك كنص لحفظها، أو الصق نسخة سابقة لاستيرادها (تُضاف إلى بياناتك الحالية).',bkCopy:'نسخ البيانات',bkImp:'استيراد',
-methNow:'طريقة الحساب:',change:'تغيير',demo:'بيانات توضيحية فقط (شركة أ وشركة ب) — تختفي بمجرد أن تضيف أول صفقة لك.',
+start:'ابدأ بإضافة صفقاتك (الشراء والبيع)، ثم مبالغ التطهير لكل سنة.',methNow:'طريقة الحساب:',change:'تغيير',
 missH:'فترات بدون مبلغ تطهير لهذه الجهة',missTip:'أضف المبلغ (أو ٠ إن كان السهم نقيًا) ليكتمل الحساب.',add:'إضافة',held:'سهم',
 cYear:'السنة',cStock:'السهم',cPer:'الفترة',cSh:'الأسهم المحتسبة',cRate:'المبلغ للسهم',cAmt:'التطهير',cDate:'التاريخ',cType:'النوع',cQty:'الكمية',cAfter:'الرصيد بعدها',cDps:'للسهم',cElig:'الأسهم المستحقة',cRecv:'المستلم',cRatio:'النسبة',cSrc:'الجهة',cVal:'القيمة',cNote:'ملاحظة',
 openY:'تقدير — السنة لم تنتهِ',neg:'الرصيد سالب: البيع أكثر من المملوك',overlap:'مكرر: سنة كاملة وربع لنفس السهم',noRows:'لا توجد بيانات بعد.',noRates:'لا توجد مبالغ تطهير لهذه الجهة بعد. أضفها من تبويب «مبالغ التطهير».',
@@ -293,7 +293,7 @@ mRajhi:'The Al Rajhi Shariah board method (AAOIFI): whoever holds the shares at 
 mBilad:'Albilad Capital publishes a purification amount per share in its periodic list. Choose the method according to what the Bank Albilad Shariah board applies.',
 howH:'How the app calculates',how1:'Holder at period end: shares held on the last day of the period × the amount per share.',how2:'Pro-rata by days held: the amount per share × the average number of shares held over the period (the sum of each day\'s shares ÷ the days in the period).',how3:'% of dividends: the dividends you received during the period × the percentage.',how4:'Splits and bonus shares multiply your holding from their date. The fiscal year is treated as the calendar year, and the current year shows as an estimate until it ends.',how5:'This app is a calculator, not a fatwa. The Shariah body you follow is the reference for the ruling and the method.',
 bkH:'Backup',bkLead:'Copy your data as text to keep it, or paste an earlier copy to import it (it is added to your current data).',bkCopy:'Copy data',bkImp:'Import',
-methNow:'Method:',change:'Change',demo:'Example data only (Company A and Company B). It disappears as soon as you add your first trade.',
+start:'Start by adding your trades (buys and sells), then the purification amounts for each year.',methNow:'Method:',change:'Change',
 missH:'Periods with no purification amount for this source',missTip:'Add the amount (or 0 if the stock was pure) to complete the total.',add:'Add',held:'shares',
 cYear:'Year',cStock:'Stock',cPer:'Period',cSh:'Shares counted',cRate:'Per share',cAmt:'Purification',cDate:'Date',cType:'Type',cQty:'Quantity',cAfter:'Holding after',cDps:'Per share',cElig:'Eligible shares',cRecv:'Received',cRatio:'Ratio',cSrc:'Source',cVal:'Value',cNote:'Note',
 openY:'Estimate: year not ended',neg:'Negative holding: sold more than held',overlap:'Overlap: full year and a quarter for the same stock',noRows:'Nothing here yet.',noRates:'No purification amounts for this source yet. Add them in the Purification amounts tab.',
@@ -302,23 +302,6 @@ saved:'Saved',deleted:'Deleted',copied:'Copied',copyFail:'Could not copy; select
 };
 const SRC=['osaimi','rajhi','bilad'];
 const DEF={id:'settings',kind:'settings',source:'osaimi',methods:{osaimi:'days',rajhi:'end',bilad:'end'}};
-const SAMPLE=[
-{id:'x1',kind:'tx',sym:'1001',name:'شركة أ / Company A',type:'buy',date:'2021-02-10',qty:1000},
-{id:'x2',kind:'split',sym:'1001',date:'2023-05-15',from:10,to:11},
-{id:'x3',kind:'div',sym:'1001',date:'2022-04-10',dps:1},
-{id:'x4',kind:'div',sym:'1001',date:'2024-04-12',dps:1.1},
-{id:'x5',kind:'tx',sym:'1002',name:'شركة ب / Company B',type:'buy',date:'2022-09-01',qty:300},
-{id:'x6',kind:'tx',sym:'1002',type:'sell',date:'2024-08-20',qty:300},
-...[[2021,.05],[2022,.06],[2023,.04],[2024,.05],[2025,.05]].map(([y,v],k)=>({id:'xo'+k,kind:'rate',sym:'1001',source:'osaimi',year:y,period:'FY',basis:'ps',value:v})),
-{id:'xo8',kind:'rate',sym:'1002',source:'osaimi',year:2022,period:'FY',basis:'ps',value:.12},
-{id:'xo9',kind:'rate',sym:'1002',source:'osaimi',year:2023,period:'FY',basis:'ps',value:.1},
-...[[2021,.03],[2022,.04],[2023,.03],[2024,.04]].map(([y,v],k)=>({id:'xr'+k,kind:'rate',sym:'1001',source:'rajhi',year:y,period:'FY',basis:'ps',value:v})),
-{id:'xr8',kind:'rate',sym:'1002',source:'rajhi',year:2022,period:'FY',basis:'ps',value:.08},
-{id:'xr9',kind:'rate',sym:'1002',source:'rajhi',year:2023,period:'FY',basis:'ps',value:.07},
-{id:'xb1',kind:'rate',sym:'1001',source:'bilad',year:2022,period:'FY',basis:'pct',value:2.5},
-{id:'xb2',kind:'rate',sym:'1001',source:'bilad',year:2024,period:'FY',basis:'pct',value:2},
-{id:'xp1',kind:'pay',date:'2024-03-01',amount:100,note:'إحسان'}
-];
 
 let lang='ar',tab='sum';
 try{const l=localStorage.getItem('tathir-lang');if(l==='en'||l==='ar')lang=l}catch(e){}
@@ -340,8 +323,8 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 /* ---------- storage ---------- */
 const settings=()=>({...DEF,...(st.items.get('settings')||{}),methods:{...DEF.methods,...(st.items.get('settings')?.methods||{})}});
 const real=()=>[...st.items.values()].filter(i=>i.kind!=='settings');
-const isDemo=()=>st.mode!=='wait'&&!real().some(i=>i.kind==='tx');
-const data=()=>isDemo()?SAMPLE.concat(real()):real();
+const noTrades=()=>st.mode!=='wait'&&!real().some(i=>i.kind==='tx');
+const data=()=>real();
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function saveLocal(){try{localStorage.setItem(LSK,JSON.stringify([...st.items.values()]))}catch(e){}}
 function loadLocal(){try{const a=JSON.parse(localStorage.getItem(LSK)||'[]');st.items=new Map(a.filter(o=>o&&o.id).map(o=>[o.id,o]))}catch(e){}}
@@ -483,10 +466,10 @@ function table(heads,body){return `<table class="stack"><thead><tr>${heads.map(h
 
 function render(){
   const set=settings(),src=set.source,method=set.methods[src];
-  const items=data(),demo=isDemo();
+  const items=data(),demo=false;
   document.querySelectorAll('#srcs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.src===src)));
   $('meth').innerHTML=`${T('methNow')} <b>${T(method)}</b> · <a href="#" id="toSet">${T('change')}</a>`;
-  $('demo').innerHTML=demo?`<div class="demo">${T('demo')}</div>`:'';
+  $('demo').innerHTML=noTrades()?`<div class="demo">${T('start')} <button class="btn sm" type="button" id="goTx">${T('tTx')}</button></div>`:'';
   ['osaimi','rajhi','bilad'].forEach(s=>{$('m-'+s).value=set.methods[s]});
 
   const {rows,miss}=compute(items,src,method),cy=+today().slice(0,4);
@@ -543,7 +526,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab
 $('srcs').addEventListener('click',e=>{const b=e.target.closest('button[data-src]');if(!b)return;put({...settings(),source:b.dataset.src},true)});
 document.querySelectorAll('select[data-m]').forEach(s=>s.addEventListener('change',()=>{const set=settings();set.methods={...set.methods,[s.dataset.m]:s.value};put(set,true)}));
 $('lang').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('tathir-lang',lang)}catch(e){}applyLang();render();renderAcct()});
-document.addEventListener('click',e=>{if(e.target.id==='toSet'){e.preventDefault();showTab('set');$('tabs').scrollIntoView({block:'start'})}});
+document.addEventListener('click',e=>{if(e.target.id==='goTx'){showTab('tx');$('tabs').scrollIntoView({block:'start'})}if(e.target.id==='toSet'){e.preventDefault();showTab('set');$('tabs').scrollIntoView({block:'start'})}});
 
 const NUMF={tx:['qty'],div:['dps'],split:['from','to'],rate:['year','value'],pay:['amount']};
 document.querySelectorAll('form[data-kind]').forEach(f=>{
