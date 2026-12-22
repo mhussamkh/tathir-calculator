@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stock purification calculator</title>
-<meta name="claude:search" content="A personal calculator for purifying (tathir) mixed Saudi TASI stocks. Log buys, sells, dividends and stock splits or bonus shares, enter the purification amounts published by Al-Osaimi (Maqasid), Al Rajhi Capital or Albilad Capital, and see what is due per stock and year. Arabic and English, with a payments log and a backup.">
+<meta name="claude:search" content="A personal calculator for purifying (tathir) mixed Saudi TASI stocks. Log buys, sells, dividends and stock splits or bonus shares, choose Al-Osaimi (Maqasid), Al Rajhi Capital or Albilad Capital, and see what is due per stock and year. Al-Osaimi's per-share amounts for 2021–2025 and each source's current compliance status are built in. Arabic and English, with a payments log and a backup.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
@@ -131,6 +131,7 @@ tr.bad td{background:var(--warn)}
 #signin .card{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:16px;border:1.5px solid var(--ink)}
 #signin .card div:first-child{flex:1 1 280px}
 #gbtn{min-height:44px}
+.ok{color:light-dark(#1a7f37,#5fd38a);font-weight:600}.no{color:var(--mag);font-weight:600}
 #toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 </style>
@@ -149,6 +150,7 @@ tr.bad td{background:var(--warn)}
 <section class="pane" id="p-sum">
   <h2 data-t="tSum">التفصيل</h2>
   <p class="lead" data-t="sumLead">مبلغ التطهير لكل سهم في كل فترة، حسب الجهة المختارة أعلاه.</p>
+  <div id="comp"></div>
   <div id="brk"></div>
 </section>
 
@@ -207,6 +209,7 @@ tr.bad td{background:var(--warn)}
     <label><span data-t="value">القيمة</span><input type="number" name="value" id="rate-value" min="0" step="any" inputmode="decimal" required></label>
     <div class="acts"><button class="btn pri" data-t="save">حفظ</button><button class="btn" type="reset" data-t="cancel">إلغاء</button></div>
   </form>
+  <p class="note" style="margin:0 0 12px" data-t="refInfo"></p>
   <div id="l-rate"></div>
 </section>
 
@@ -253,7 +256,7 @@ tr.bad td{background:var(--warn)}
 <script>
 {
 const L={
-ar:{signH:'احفظ بياناتك في حسابك',signP:'سجّل الدخول بحساب Google لتبقى صفقاتك ومبالغ التطهير محفوظة، وتصل إليها من أي جهاز. نحفظ اسمك وبريدك من Google والبيانات التي تدخلها فقط.',signOff:'تسجيل الدخول غير مفعّل بعد. بياناتك محفوظة في هذا المتصفح حاليًا.',signOut:'خروج',moveQ:'لديك {n} عنصرًا محفوظًا في هذا المتصفح. هل تنقلها إلى حسابك؟',move:'نقل إلى حسابي',skip:'لاحقًا',moved:'تم نقل البيانات إلى حسابك',signErr:'تعذّر تسجيل الدخول، حاول مرة أخرى',acctH:'الحساب',delAcct:'حذف حسابي وكل بياناتي',delAcctP:'يحذف حسابك وكل ما أدخلته من الخادم نهائيًا، ولا يمكن التراجع.',acctDeleted:'تم حذف الحساب وبياناته',signedAs:'مسجّل الدخول باسم',title:'حاسبة تطهير الأسهم',sub:'سجّل صفقاتك وتوزيعاتك وتجزئة الأسهم، واختر الجهة الشرعية، ليُحسب مبلغ التطهير لكل سهم ولكل سنة.',loading:'جارٍ التحميل…',stDb:'محفوظ في حسابك',stLocal:'محفوظ في هذا المتصفح فقط',stErr:'تعذّر الاتصال، المحفوظ في هذا المتصفح فقط',
+ar:{builtin:'من القائمة',ok:'متوافق',notOk:'غير متوافق',override:'تعديل',compH:'توافق أسهمك حاليًا',compNote:'حسب آخر تحديث لكل جهة: الراجحي والبلاد 2026-03-31، العصيمي 2026-10-26.',clsLbl:'تصنيف العصيمي:',rajhiNo:'الراجحي المالية لا تنشر مبالغ تطهير، بل متوافق أو غير متوافق فقط. احسب المبلغ من القوائم المالية وأدخله يدويًا.',refInfo:'مضمّن تلقائيًا: مبالغ العصيمي (مركز المقاصد) للسنوات 2021–2025 لأسهم تاسي، وأربعة مبالغ أعلنتها البلاد المالية عند الإدراج. الخلية الفارغة في القائمة تعني أنه لا يوجد مبلغ منشور، وليست صفرًا. أي مبلغ تدخله أنت يحل محل المبلغ المضمّن.',signH:'احفظ بياناتك في حسابك',signP:'سجّل الدخول بحساب Google لتبقى صفقاتك ومبالغ التطهير محفوظة، وتصل إليها من أي جهاز. نحفظ اسمك وبريدك من Google والبيانات التي تدخلها فقط.',signOff:'تسجيل الدخول غير مفعّل بعد. بياناتك محفوظة في هذا المتصفح حاليًا.',signOut:'خروج',moveQ:'لديك {n} عنصرًا محفوظًا في هذا المتصفح. هل تنقلها إلى حسابك؟',move:'نقل إلى حسابي',skip:'لاحقًا',moved:'تم نقل البيانات إلى حسابك',signErr:'تعذّر تسجيل الدخول، حاول مرة أخرى',acctH:'الحساب',delAcct:'حذف حسابي وكل بياناتي',delAcctP:'يحذف حسابك وكل ما أدخلته من الخادم نهائيًا، ولا يمكن التراجع.',acctDeleted:'تم حذف الحساب وبياناته',signedAs:'مسجّل الدخول باسم',title:'حاسبة تطهير الأسهم',sub:'سجّل صفقاتك وتوزيعاتك وتجزئة الأسهم، واختر الجهة الشرعية، ليُحسب مبلغ التطهير لكل سهم ولكل سنة.',loading:'جارٍ التحميل…',stDb:'محفوظ في حسابك',stLocal:'محفوظ في هذا المتصفح فقط',stErr:'تعذّر الاتصال، المحفوظ في هذا المتصفح فقط',
 osaimi:'العصيمي (المقاصد)',rajhi:'الراجحي المالية',bilad:'البلاد المالية',due:'إجمالي التطهير المستحق',sar:'ريال',paid:'المدفوع',left:'المتبقي',
 tSum:'التفصيل',tTx:'الصفقات',tDiv:'التوزيعات',tSplit:'التجزئة والمنح',tRate:'مبالغ التطهير',tPay:'المدفوعات',tSet:'المنهج والنسخ الاحتياطي',
 sumLead:'مبلغ التطهير لكل سهم في كل فترة، حسب الجهة المختارة أعلاه.',txLead:'كل عملية شراء أو بيع بتاريخها وعدد أسهمها. أدخل الكمية بعدد الأسهم في يوم الصفقة.',
@@ -276,7 +279,7 @@ cYear:'السنة',cStock:'السهم',cPer:'الفترة',cSh:'الأسهم ا�
 openY:'تقدير — السنة لم تنتهِ',neg:'الرصيد سالب: البيع أكثر من المملوك',overlap:'مكرر: سنة كاملة وربع لنفس السهم',noRows:'لا توجد بيانات بعد.',noRates:'لا توجد مبالغ تطهير لهذه الجهة بعد. أضفها من تبويب «مبالغ التطهير».',
 avg:'متوسط',atEnd:'في نهاية الفترة',ofDiv:'من توزيعات',totPaid:'إجمالي المدفوع:',totRecv:'إجمالي التوزيعات المستلمة:',
 saved:'تم الحفظ',deleted:'تم الحذف',copied:'تم النسخ',copyFail:'تعذّر النسخ، انسخ النص يدويًا',imported:'تم استيراد العناصر: ',badImp:'النص غير صالح',saveErr:'تعذّر الحفظ',filled:'عُبّئ النموذج للتعديل'},
-en:{signH:'Save your data to your account',signP:'Sign in with Google to keep your trades and purification amounts saved and reach them from any device. We store only your Google name and email and the data you enter.',signOff:'Sign-in is not set up yet. Your data is saved in this browser for now.',signOut:'Sign out',moveQ:'You have {n} entries saved in this browser. Move them to your account?',move:'Move to my account',skip:'Later',moved:'Your data was moved to your account',signErr:'Sign-in failed; please try again',acctH:'Account',delAcct:'Delete my account and all my data',delAcctP:'Permanently deletes your account and everything you entered from the server. This cannot be undone.',acctDeleted:'Account and its data deleted',signedAs:'Signed in as',title:'Stock purification calculator',sub:'Log your trades, dividends and splits, choose a Shariah source, and get the purification due for each stock and year.',loading:'Loading…',stDb:'Saved to your account',stLocal:'Saved in this browser only',stErr:'Could not connect; saved in this browser only',
+en:{builtin:'Built-in',ok:'Compliant',notOk:'Not compliant',override:'Override',compH:'Current compliance of your stocks',compNote:'As of each source\'s latest update: Al Rajhi and Albilad 2026-03-31, Al-Osaimi 2026-10-26.',clsLbl:'Al-Osaimi class:',rajhiNo:'Al Rajhi Capital doesn\'t publish purification amounts, only compliant or not. Work out the amount from the financial statements and enter it yourself.',refInfo:'Built in: Al-Osaimi (Maqasid) amounts for 2021–2025 for TASI stocks, and four amounts Albilad Capital announced at listing. A blank in the list means no published amount, not zero. Any amount you enter replaces the built-in one.',signH:'Save your data to your account',signP:'Sign in with Google to keep your trades and purification amounts saved and reach them from any device. We store only your Google name and email and the data you enter.',signOff:'Sign-in is not set up yet. Your data is saved in this browser for now.',signOut:'Sign out',moveQ:'You have {n} entries saved in this browser. Move them to your account?',move:'Move to my account',skip:'Later',moved:'Your data was moved to your account',signErr:'Sign-in failed; please try again',acctH:'Account',delAcct:'Delete my account and all my data',delAcctP:'Permanently deletes your account and everything you entered from the server. This cannot be undone.',acctDeleted:'Account and its data deleted',signedAs:'Signed in as',title:'Stock purification calculator',sub:'Log your trades, dividends and splits, choose a Shariah source, and get the purification due for each stock and year.',loading:'Loading…',stDb:'Saved to your account',stLocal:'Saved in this browser only',stErr:'Could not connect; saved in this browser only',
 osaimi:'Al-Osaimi (Maqasid)',rajhi:'Al Rajhi Capital',bilad:'Albilad Capital',due:'Total purification due',sar:'SAR',paid:'Paid',left:'Remaining',
 tSum:'Breakdown',tTx:'Trades',tDiv:'Dividends',tSplit:'Splits & bonus',tRate:'Purification amounts',tPay:'Payments',tSet:'Method & backup',
 sumLead:'Purification for each stock and period, under the source chosen above.',txLead:'Every buy and sell with its date and number of shares. Enter the quantity as it was on the day of the trade.',
@@ -303,7 +306,7 @@ saved:'Saved',deleted:'Deleted',copied:'Copied',copyFail:'Could not copy; select
 const SRC=['osaimi','rajhi','bilad'];
 const DEF={id:'settings',kind:'settings',source:'osaimi',methods:{osaimi:'days',rajhi:'end',bilad:'end'}};
 
-let lang='ar',tab='sum';
+let lang='ar',tab='sum',REF={stocks:{}};
 try{const l=localStorage.getItem('tathir-lang');if(l==='en'||l==='ar')lang=l}catch(e){}
 const st={items:new Map(),mode:'wait',db:null,uid:null};
 const LSK='tathir-v1';
@@ -423,11 +426,13 @@ function step(s,e){const i=e.i;if(i.kind==='split'){const f=(+i.to)/(+i.from);re
 function held(ev,day){let s=0;for(const e of ev){if(e.d>day)break;s=step(s,e)}return s}
 function shareDays(ev,a,b){let s=0,sum=0,cur=a;for(const e of ev){if(e.d<a){s=step(s,e);continue}if(e.d>b)break;sum+=Math.max(0,s)*(e.d-cur);cur=e.d;s=step(s,e)}return sum+Math.max(0,s)*(b-cur+1)}
 function per(r){const y=+r.year;if(r.period==='FY'||!r.period)return[y+'-01-01',y+'-12-31'];const n=+r.period.slice(1),sm=(n-1)*3+1,em=n*3,ed=new Date(Date.UTC(y,em,0)).getUTCDate();return[y+'-'+pad(sm)+'-01',y+'-'+pad(em)+'-'+pad(ed)]}
+function builtins(items,src){const out=[],syms=[...new Set(items.filter(i=>i.kind==='tx').map(i=>i.sym))];for(const s of syms){const m=REF.stocks[s]&&REF.stocks[s][src];if(m)for(const y in m)out.push({id:'ref-'+src+'-'+s+'-'+y,kind:'rate',sym:s,source:src,year:+y,period:'FY',basis:'ps',value:m[y],builtin:true})}return out}
 function names(items){const m={};for(const i of items)if(i.kind==='tx'&&i.name&&!m[i.sym])m[i.sym]=i.name;return m}
 function compute(items,src,method){
   const td=dn(today()),rows=[],cache={};
   const E=s=>cache[s]||(cache[s]=evs(items,s));
-  const rates=items.filter(i=>i.kind==='rate'&&i.source===src);
+  const own=items.filter(i=>i.kind==='rate'&&i.source===src);
+  const rates=own.concat(builtins(items,src).filter(b=>!own.some(r=>r.sym===b.sym&&+r.year===+b.year)));
   for(const r of rates){
     const [a,b]=per(r),A=dn(a),B=dn(b),ev=E(r.sym);
     let sh=0,amt=0,recv=0,how='';
@@ -436,6 +441,7 @@ function compute(items,src,method){
       amt=recv*(+r.value)/100;how='pct';
     }else if(method==='end'){sh=Math.max(0,held(ev,B));amt=sh*(+r.value);how='end'}
     else{sh=shareDays(ev,A,B)/(B-A+1);amt=sh*(+r.value);how='days'}
+    if(r.builtin&&!amt&&!sh&&!recv)continue;
     const overlap=rates.some(o=>o!==r&&o.sym===r.sym&&+o.year===+r.year&&((o.period==='FY')!==(r.period==='FY')));
     rows.push({r,sh,recv,amt,how,open:B>td,overlap});
   }
@@ -444,10 +450,10 @@ function compute(items,src,method){
   const syms=[...new Set(items.filter(i=>i.kind==='tx').map(i=>i.sym))];
   for(const s of syms){
     const ev=E(s);if(!ev.length)continue;
-    for(let y=+String(ev[0].i.date).slice(0,4);y<=cy;y++){
+    for(let y=+String(ev[0].i.date).slice(0,4);y<cy;y++){
       const A=dn(y+'-01-01'),B=dn(y+'-12-31');
       const owes=method==='end'?held(ev,B)>0:shareDays(ev,A,B)>0;
-      if(owes&&!rates.some(r=>r.sym===s&&+r.year===y))miss.push({sym:s,y,sh:method==='end'?held(ev,B):shareDays(ev,A,B)/(B-A+1)});
+      if(owes&&!rates.some(r=>r.sym===s&&+r.year===y))miss.push({sym:s,y,cls:src==='osaimi'&&REF.stocks[s]&&REF.stocks[s].cls?REF.stocks[s].cls[y]:'',sh:method==='end'?held(ev,B):shareDays(ev,A,B)/(B-A+1)});
     }
   }
   return{rows,miss};
@@ -459,7 +465,7 @@ function applyLang(){
   document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=T(e.dataset.t)});
   $('lang').textContent=lang==='ar'?'EN':'ع';
 }
-const lab=(items,s)=>{const n=names(items)[s];return esc(s)+(n?' · '+esc(n):'')};
+const lab=(items,s)=>{const n=names(items)[s]||(REF.stocks[s]&&REF.stocks[s].n);return esc(s)+(n?' · '+esc(n):'')};
 const perLab=p=>T(p==='FY'||!p?'fy':p.toLowerCase());
 const actBtns=(id,demo)=>demo?'':`<div class="rowacts"><button class="btn sm" type="button" data-edit="${esc(id)}">${T('edit')}</button><button class="btn sm" type="button" data-del="${esc(id)}">${T('del')}</button></div>`;
 function table(heads,body){return `<table class="stack"><thead><tr>${heads.map(h=>`<th>${T(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`}
@@ -481,12 +487,14 @@ function render(){
   const ys=Object.keys(by).sort(),mx=Math.max(...ys.map(y=>by[y].v),0.0001);
   $('years').innerHTML=ys.map(y=>`<div class="yr" title="${by[y].open?esc(T('openY')):''}"><span class="num">${esc(y)}</span><div class="bar"><i class="${by[y].open?'open':''}" style="width:${(by[y].v/mx*100).toFixed(1)}%"></i></div><span class="v num">${nf(by[y].v)}</span></div>`).join('');
 
-  $('miss').innerHTML=miss.length?`<div class="miss"><h3>${T('missH')}</h3><p class="note" style="margin:0 0 8px">${T('missTip')}</p><ul>${miss.map(m=>`<li><span><b>${lab(items,m.sym)}</b> — <span class="num">${m.y}</span> · <span class="num">${nq(m.sh)}</span> ${T('held')}</span>${m.y===cy?` <span class="tag b">${T('openY')}</span>`:''}${demo?'':`<button class="btn sm" type="button" data-addrate="${esc(m.sym)}|${m.y}">${T('add')}</button>`}</li>`).join('')}</ul></div>`:'';
+  $('miss').innerHTML=miss.length?`<div class="miss"><h3>${T('missH')}</h3><p class="note" style="margin:0 0 8px">${src==='rajhi'?T('rajhiNo')+' ':''}${T('missTip')}</p><ul>${miss.map(m=>`<li><span><b>${lab(items,m.sym)}</b> — <span class="num">${m.y}</span> · <span class="num">${nq(m.sh)}</span> ${T('held')}${m.cls?` <span class="tag">${T('clsLbl')} ${esc(m.cls)}</span>`:''}</span>${m.y===cy?` <span class="tag b">${T('openY')}</span>`:''}${demo?'':`<button class="btn sm" type="button" data-addrate="${esc(m.sym)}|${m.y}">${T('add')}</button>`}</li>`).join('')}</ul></div>`:'';
 
+  {const cs=[...new Set(items.filter(i=>i.kind==='tx').map(i=>i.sym))].sort(),mark=v=>v===true?`<span class="ok">✓ ${T('ok')}</span>`:v===false?`<span class="no">✗ ${T('notOk')}</span>`:'—';
+   $('comp').innerHTML=cs.length?`<h3 style="font-size:18px;margin:4px 0 6px">${T('compH')}</h3><p class="note" style="margin:0 0 8px">${T('compNote')}</p>`+table(['cStock','rajhi','osaimi','bilad'],cs.map(s=>{const n=REF.stocks[s]&&REF.stocks[s].now||{};return `<tr><td>${lab(items,s)}</td><td>${mark(n.rajhi)}</td><td>${mark(n.osaimi)}</td><td>${mark(n.bilad)}</td></tr>`}).join(''))+'<div style="height:18px"></div>':''}
   $('brk').innerHTML=rows.length?table(['cYear','cStock','cPer','cSh','cRate','cAmt'],rows.map(x=>{
     const r=x.r,shTxt=x.how==='pct'?`${nf(x.recv)} ${T('sar')} ${T('ofDiv')}`:`${nq(x.sh)} <small>(${x.how==='days'?T('avg'):T('atEnd')})</small>`;
     const rt=r.basis==='pct'?`${nr(r.value)}%`:nr(r.value);
-    const tags=(x.open?` <span class="tag b">${T('openY')}</span>`:'')+(x.overlap?` <span class="tag m">${T('overlap')}</span>`:'');
+    const tags=(r.builtin?` <span class="tag">${T('builtin')}</span>`:'')+(x.open?` <span class="tag b">${T('openY')}</span>`:'')+(x.overlap?` <span class="tag m">${T('overlap')}</span>`:'');
     return `<tr class="${x.overlap?'bad':''}"><td class="num">${esc(r.year)}</td><td>${lab(items,r.sym)}${tags}</td><td>${perLab(r.period)}</td><td class="num">${shTxt}</td><td class="num">${rt}</td><td class="num r"><b>${nf(x.amt)}</b></td></tr>`}).join(''))
     :`<div class="empty">${T('noRates')}</div>`;
 
@@ -512,8 +520,8 @@ function render(){
   $('l-split').innerHTML=sp.length?table(['cDate','cStock','cRatio',''],sp.map(s=>`<tr><td class="num">${esc(s.date)}</td><td>${lab(items,s.sym)}</td><td class="num">${nq(s.from)} → ${nq(s.to)} (×${nr((+s.to)/(+s.from))})</td><td>${actBtns(s.id,demo&&String(s.id).startsWith('x'))}</td></tr>`).join('')):`<div class="empty">${T('noRows')}</div>`;
 
   // rates
-  const rs=items.filter(i=>i.kind==='rate').sort((a,b)=>String(a.sym).localeCompare(b.sym)||+a.year-+b.year||SRC.indexOf(a.source)-SRC.indexOf(b.source));
-  $('l-rate').innerHTML=rs.length?table(['cStock','cYear','cPer','cSrc','cVal',''],rs.map(r=>`<tr><td>${lab(items,r.sym)}</td><td class="num">${esc(r.year)}</td><td>${perLab(r.period)}</td><td>${T(r.source)}</td><td class="num">${r.basis==='pct'?nr(r.value)+'% '+T('ofDiv'):nr(r.value)+' '+T('sar')}</td><td>${actBtns(r.id,demo&&String(r.id).startsWith('x'))}</td></tr>`).join('')):`<div class="empty">${T('noRows')}</div>`;
+  const ownR=items.filter(i=>i.kind==='rate'),rs=ownR.concat(...SRC.map(src=>builtins(items,src).filter(b=>!ownR.some(r=>r.source===src&&r.sym===b.sym&&+r.year===+b.year)))).sort((a,b)=>String(a.sym).localeCompare(b.sym)||+a.year-+b.year||SRC.indexOf(a.source)-SRC.indexOf(b.source));
+  $('l-rate').innerHTML=rs.length?table(['cStock','cYear','cPer','cSrc','cVal',''],rs.map(r=>`<tr><td>${lab(items,r.sym)}</td><td class="num">${esc(r.year)}</td><td>${perLab(r.period)}</td><td>${T(r.source)}</td><td class="num">${r.basis==='pct'?nr(r.value)+'% '+T('ofDiv'):nr(r.value)+' '+T('sar')}</td><td>${r.builtin?`<div class="rowacts"><span class="tag">${T('builtin')}</span><button class="btn sm" type="button" data-ovr="${esc(r.sym+'|'+r.year+'|'+r.source+'|'+r.value)}">${T('override')}</button></div>`:actBtns(r.id,false)}</td></tr>`).join('')):`<div class="empty">${T('noRows')}</div>`;
 
   // payments
   const ps=items.filter(i=>i.kind==='pay').sort((a,b)=>a.date<b.date?-1:1);
@@ -545,6 +553,8 @@ document.querySelectorAll('form[data-kind]').forEach(f=>{
 const FORM={tx:'f-tx',div:'f-div',split:'f-split',rate:'f-rate',pay:'f-pay'};
 const PANE={tx:'tx',div:'div',split:'split',rate:'rate',pay:'pay'};
 document.addEventListener('click',e=>{
+  const ov=e.target.closest('[data-ovr]');
+  if(ov){const [s,y,src,v]=ov.dataset.ovr.split('|');const f=$('f-rate');f.reset();setTimeout(()=>{$('rate-sym').value=s;$('rate-year').value=y;$('rate-source').value=src;$('rate-period').value='FY';$('rate-basis').value='ps';$('rate-value').value=v;$('rate-value').focus()},0);f.scrollIntoView({block:'center'});return}
   const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]'),ar=e.target.closest('[data-addrate]');
   if(ed){const o=st.items.get(ed.dataset.edit);if(!o)return;const f=$(FORM[o.kind]);showTab(PANE[o.kind]);
     for(const el of f.elements){if(el.name&&o[el.name]!=null)el.value=o[el.name]}f.scrollIntoView({block:'center'});toast(T('filled'))}
@@ -563,6 +573,9 @@ $('bkImp').addEventListener('click',async()=>{
     toast(T('imported')+n);$('bkTxt').value=''}catch(e){toast(T('badImp'))}
 });
 
+document.addEventListener('input',e=>{const t=e.target;if(t.name!=='sym'||!t.form)return;const nm=t.form.querySelector('[name=name]'),r=REF.stocks[t.value.trim()];if(nm&&r&&!nm.dataset.typed)nm.value=r.n});
+document.addEventListener('input',e=>{if(e.target.name==='name')e.target.dataset.typed=e.target.value?'1':''});
+fetch('ref.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.stocks){REF=j;render()}}).catch(()=>{});
 applyLang();showTab('sum');render();init();
 }
 </script>
