@@ -3,7 +3,15 @@
   "version": "1.0.0",
   "description": "Stock purification (tathir) calculator for TASI stocks",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
-  "license": "MIT"
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "google-auth-library": "^9.15.0",
+    "pg": "^8.13.1"
+  }
 }

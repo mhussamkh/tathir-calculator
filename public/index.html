@@ -46,6 +46,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:62ch}
     </div>
     <div class="tools">
       <span class="pill" id="store" data-t="loading">جارٍ التحميل…</span>
+      <span id="acct" class="tools"></span>
       <button class="btn sm" id="lang" type="button">EN</button>
     </div>
   </div>
@@ -79,6 +80,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:62ch}
 </style>
 <section id="sum">
   <div class="wrap">
+    <div id="signin"></div>
     <div class="seg" id="srcs" role="group">
       <button type="button" data-src="osaimi" aria-pressed="true" data-t="osaimi">العصيمي (المقاصد)</button>
       <button type="button" data-src="rajhi" aria-pressed="false" data-t="rajhi">الراجحي المالية</button>
@@ -126,6 +128,9 @@ tr.bad td{background:var(--warn)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .card h3{font-size:18px;margin-bottom:8px}
 .card p{margin:8px 0 0;font-size:14px;color:var(--mute)}
+#signin .card{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:16px;border:1.5px solid var(--ink)}
+#signin .card div:first-child{flex:1 1 280px}
+#gbtn{min-height:44px}
 #toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 </style>
@@ -234,6 +239,7 @@ tr.bad td{background:var(--warn)}
     <p data-t="how4">التجزئة والمنح تضاعف رصيدك من تاريخها. السنة المالية تُعامل كسنة ميلادية، والسنة الحالية تُعرض كتقدير حتى تنتهي.</p>
     <p data-t="how5">هذا التطبيق أداة حساب وليس فتوى. المرجع في الحكم والمنهج هو الجهة الشرعية التي تتبعها.</p>
   </div>
+  <div id="acctBox"></div>
   <h2 style="margin-top:22px" data-t="bkH">نسخة احتياطية</h2>
   <p class="lead" data-t="bkLead">انسخ بياناتك كنص لحفظها، أو الصق نسخة سابقة لاستيرادها (تُضاف إلى بياناتك الحالية).</p>
   <div class="acts" style="margin-bottom:10px"><button class="btn" type="button" id="bkCopy" data-t="bkCopy">نسخ البيانات</button><button class="btn" type="button" id="bkImp" data-t="bkImp">استيراد</button></div>
@@ -247,7 +253,7 @@ tr.bad td{background:var(--warn)}
 <script>
 {
 const L={
-ar:{title:'حاسبة تطهير الأسهم',sub:'سجّل صفقاتك وتوزيعاتك وتجزئة الأسهم، واختر الجهة الشرعية، ليُحسب مبلغ التطهير لكل سهم ولكل سنة.',loading:'جارٍ التحميل…',stDb:'محفوظ في حسابك',stLocal:'محفوظ في هذا المتصفح فقط',stErr:'تعذّر الاتصال، المحفوظ في هذا المتصفح فقط',
+ar:{signH:'احفظ بياناتك في حسابك',signP:'سجّل الدخول بحساب Google لتبقى صفقاتك ومبالغ التطهير محفوظة، وتصل إليها من أي جهاز. نحفظ اسمك وبريدك من Google والبيانات التي تدخلها فقط.',signOff:'تسجيل الدخول غير مفعّل بعد. بياناتك محفوظة في هذا المتصفح حاليًا.',signOut:'خروج',moveQ:'لديك {n} عنصرًا محفوظًا في هذا المتصفح. هل تنقلها إلى حسابك؟',move:'نقل إلى حسابي',skip:'لاحقًا',moved:'تم نقل البيانات إلى حسابك',signErr:'تعذّر تسجيل الدخول، حاول مرة أخرى',acctH:'الحساب',delAcct:'حذف حسابي وكل بياناتي',delAcctP:'يحذف حسابك وكل ما أدخلته من الخادم نهائيًا، ولا يمكن التراجع.',acctDeleted:'تم حذف الحساب وبياناته',signedAs:'مسجّل الدخول باسم',title:'حاسبة تطهير الأسهم',sub:'سجّل صفقاتك وتوزيعاتك وتجزئة الأسهم، واختر الجهة الشرعية، ليُحسب مبلغ التطهير لكل سهم ولكل سنة.',loading:'جارٍ التحميل…',stDb:'محفوظ في حسابك',stLocal:'محفوظ في هذا المتصفح فقط',stErr:'تعذّر الاتصال، المحفوظ في هذا المتصفح فقط',
 osaimi:'العصيمي (المقاصد)',rajhi:'الراجحي المالية',bilad:'البلاد المالية',due:'إجمالي التطهير المستحق',sar:'ريال',paid:'المدفوع',left:'المتبقي',
 tSum:'التفصيل',tTx:'الصفقات',tDiv:'التوزيعات',tSplit:'التجزئة والمنح',tRate:'مبالغ التطهير',tPay:'المدفوعات',tSet:'المنهج والنسخ الاحتياطي',
 sumLead:'مبلغ التطهير لكل سهم في كل فترة، حسب الجهة المختارة أعلاه.',txLead:'كل عملية شراء أو بيع بتاريخها وعدد أسهمها. أدخل الكمية بعدد الأسهم في يوم الصفقة.',
@@ -270,7 +276,7 @@ cYear:'السنة',cStock:'السهم',cPer:'الفترة',cSh:'الأسهم ا�
 openY:'تقدير — السنة لم تنتهِ',neg:'الرصيد سالب: البيع أكثر من المملوك',overlap:'مكرر: سنة كاملة وربع لنفس السهم',noRows:'لا توجد بيانات بعد.',noRates:'لا توجد مبالغ تطهير لهذه الجهة بعد. أضفها من تبويب «مبالغ التطهير».',
 avg:'متوسط',atEnd:'في نهاية الفترة',ofDiv:'من توزيعات',totPaid:'إجمالي المدفوع:',totRecv:'إجمالي التوزيعات المستلمة:',
 saved:'تم الحفظ',deleted:'تم الحذف',copied:'تم النسخ',copyFail:'تعذّر النسخ، انسخ النص يدويًا',imported:'تم استيراد العناصر: ',badImp:'النص غير صالح',saveErr:'تعذّر الحفظ',filled:'عُبّئ النموذج للتعديل'},
-en:{title:'Stock purification calculator',sub:'Log your trades, dividends and splits, choose a Shariah source, and get the purification due for each stock and year.',loading:'Loading…',stDb:'Saved to your account',stLocal:'Saved in this browser only',stErr:'Could not connect; saved in this browser only',
+en:{signH:'Save your data to your account',signP:'Sign in with Google to keep your trades and purification amounts saved and reach them from any device. We store only your Google name and email and the data you enter.',signOff:'Sign-in is not set up yet. Your data is saved in this browser for now.',signOut:'Sign out',moveQ:'You have {n} entries saved in this browser. Move them to your account?',move:'Move to my account',skip:'Later',moved:'Your data was moved to your account',signErr:'Sign-in failed; please try again',acctH:'Account',delAcct:'Delete my account and all my data',delAcctP:'Permanently deletes your account and everything you entered from the server. This cannot be undone.',acctDeleted:'Account and its data deleted',signedAs:'Signed in as',title:'Stock purification calculator',sub:'Log your trades, dividends and splits, choose a Shariah source, and get the purification due for each stock and year.',loading:'Loading…',stDb:'Saved to your account',stLocal:'Saved in this browser only',stErr:'Could not connect; saved in this browser only',
 osaimi:'Al-Osaimi (Maqasid)',rajhi:'Al Rajhi Capital',bilad:'Albilad Capital',due:'Total purification due',sar:'SAR',paid:'Paid',left:'Remaining',
 tSum:'Breakdown',tTx:'Trades',tDiv:'Dividends',tSplit:'Splits & bonus',tRate:'Purification amounts',tPay:'Payments',tSet:'Method & backup',
 sumLead:'Purification for each stock and period, under the source chosen above.',txLead:'Every buy and sell with its date and number of shares. Enter the quantity as it was on the day of the trade.',
@@ -343,17 +349,20 @@ async function put(o,quiet){
   o={...o};if(!o.id)o.id=newId();
   st.items.set(o.id,o);render();
   if(st.mode==='db'){try{const {id,...rest}=o;await st.db.doc('data/users/'+st.uid+'/'+id).set(rest)}catch(e){toast(T('saveErr'));return}}
+  else if(st.mode==='server'){try{await API('/api/items/'+encodeURIComponent(o.id),{method:'PUT',body:JSON.stringify(o)})}catch(e){toast(T('saveErr'));return}}
   else saveLocal();
   if(!quiet)toast(T('saved'));
 }
 async function remove(id){
   st.items.delete(id);render();
   if(st.mode==='db'){try{await st.db.doc('data/users/'+st.uid+'/'+id).delete()}catch(e){toast(T('saveErr'));return}}
+  else if(st.mode==='server'){try{await API('/api/items/'+encodeURIComponent(id),{method:'DELETE'})}catch(e){toast(T('saveErr'));return}}
   else saveLocal();
   toast(T('deleted'));
 }
 function setStore(k){$('store').dataset.t=k;$('store').textContent=T(k)}
 async function init(){
+  if(!(self.claude&&self.claude.use))return initWeb();
   let db=null,u=null;
   try{const c=self.claude;if(c&&c.use){const r=await Promise.race([Promise.all([c.use('db'),c.use('user')]),new Promise(z=>setTimeout(()=>z([null,null]),12000))]);db=r[0];u=r[1]}}catch(e){}
   if(db&&u){
@@ -371,6 +380,56 @@ async function init(){
   }
   st.mode='local';loadLocal();setStore('stLocal');render();
 }
+
+
+/* ---------- web accounts (Railway) ---------- */
+const API=(p,o={})=>fetch(p,{credentials:'same-origin',...o,headers:{'Content-Type':'application/json','X-Requested-With':'tathir'}}).then(async r=>{if(!r.ok)throw Object.assign(new Error('http'),{status:r.status});return r.json()});
+let user=null,cfg={},movePending=0,gisP=null,delArmed=false;
+const localReal=()=>{try{return JSON.parse(localStorage.getItem(LSK)||'[]').filter(o=>o&&o.id&&o.kind&&o.kind!=='settings')}catch(e){return[]}};
+async function initWeb(){
+  st.mode='local';loadLocal();setStore('stLocal');render();
+  try{cfg=await API('/api/config')}catch(e){cfg={}}
+  if(cfg.accounts){try{user=(await API('/api/me')).user}catch(e){user=null}}
+  if(user)await enterServer(false);else renderAcct();
+}
+async function enterServer(offerMove){
+  try{const r=await API('/api/items');st.items=new Map(r.items.map(o=>[o.id,o]));st.mode='server';setStore('stDb')}
+  catch(e){toast(T('signErr'));user=null;renderAcct();return}
+  movePending=offerMove?localReal().length:0;
+  render();renderAcct();
+}
+function loadGIS(){return gisP||(gisP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>{gisP=null;no()};document.head.appendChild(s)}))}
+async function onCred(r){
+  try{user=(await API('/api/auth/google',{method:'POST',body:JSON.stringify({credential:r.credential})})).user;await enterServer(true)}
+  catch(e){user=null;toast(T('signErr'));renderAcct()}
+}
+async function drawGBtn(){
+  try{await loadGIS();const g=self.google&&google.accounts&&google.accounts.id,el=$('gbtn');if(!g||!el)return;
+    g.initialize({client_id:cfg.googleClientId,callback:onCred,auto_select:false});el.innerHTML='';
+    g.renderButton(el,{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:lang==='ar'?'ar':'en'})}catch(e){}
+}
+function renderAcct(){
+  if(self.claude&&self.claude.use)return;
+  $('acct').innerHTML=user?`<span class="pill" title="${esc(T('signedAs'))}">${esc(user.email||user.name||'')}</span><button class="btn sm" type="button" id="signOut">${T('signOut')}</button>`:'';
+  let h='';
+  if(user&&movePending)h=`<div class="card"><div><h3>${T('acctH')}</h3><p style="margin:4px 0 0">${T('moveQ').replace('{n}',movePending)}</p></div><div class="acts" style="grid-column:auto"><button class="btn pri" type="button" id="doMove">${T('move')}</button><button class="btn" type="button" id="skipMove">${T('skip')}</button></div></div>`;
+  else if(!user)h=`<div class="card"><div><h3>${T('signH')}</h3><p style="margin:4px 0 0;color:var(--mute);font-size:15px">${cfg.accounts?T('signP'):T('signOff')}</p></div>${cfg.accounts?'<div id="gbtn"></div>':''}</div>`;
+  $('signin').innerHTML=h;
+  $('acctBox').innerHTML=user?`<h2 style="margin-top:22px">${T('acctH')}</h2><p class="lead">${T('signedAs')} <b>${esc(user.email||'')}</b>. ${T('delAcctP')}</p><button class="btn" type="button" id="delAcct">${T('delAcct')}</button>`:'';
+  if(!user&&cfg.accounts)drawGBtn();
+}
+document.addEventListener('click',async e=>{
+  const id=e.target.id;
+  if(id==='signOut'){try{await API('/api/logout',{method:'POST'})}catch(x){}try{google.accounts.id.disableAutoSelect()}catch(x){}
+    user=null;movePending=0;st.mode='local';loadLocal();setStore('stLocal');render();renderAcct()}
+  if(id==='skipMove'){movePending=0;renderAcct()}
+  if(id==='doMove'){e.target.disabled=true;let n=0;
+    for(const o of localReal()){try{await API('/api/items/'+encodeURIComponent(o.id),{method:'PUT',body:JSON.stringify(o)});n++}catch(x){}}
+    if(n===localReal().length){try{localStorage.removeItem(LSK)}catch(x){}}
+    movePending=0;await enterServer(false);toast(T('moved'))}
+  if(id==='delAcct'){if(!delArmed){delArmed=true;e.target.textContent=T('sure')+' '+T('delAcct');setTimeout(()=>{delArmed=false;const b=$('delAcct');if(b)b.textContent=T('delAcct')},4000);return}
+    try{await API('/api/account',{method:'DELETE'});user=null;st.mode='local';loadLocal();setStore('stLocal');render();renderAcct();toast(T('acctDeleted'))}catch(x){toast(T('saveErr'))}}
+});
 
 /* ---------- engine ---------- */
 function evs(items,sym){
@@ -483,7 +542,7 @@ function showTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
 $('srcs').addEventListener('click',e=>{const b=e.target.closest('button[data-src]');if(!b)return;put({...settings(),source:b.dataset.src},true)});
 document.querySelectorAll('select[data-m]').forEach(s=>s.addEventListener('change',()=>{const set=settings();set.methods={...set.methods,[s.dataset.m]:s.value};put(set,true)}));
-$('lang').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('tathir-lang',lang)}catch(e){}applyLang();render()});
+$('lang').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('tathir-lang',lang)}catch(e){}applyLang();render();renderAcct()});
 document.addEventListener('click',e=>{if(e.target.id==='toSet'){e.preventDefault();showTab('set');$('tabs').scrollIntoView({block:'start'})}});
 
 const NUMF={tx:['qty'],div:['dps'],split:['from','to'],rate:['year','value'],pay:['amount']};
